@@ -1,16 +1,27 @@
 import { useState } from "react";
+import { apiRequest } from "../../../utils/apiRequest";
+import { apiClient } from "../../../utils/axiosClient";
 
 type FanMode = "ON" | "OFF" | "AUTO";
 
 export function FanControl() {
   const [fanMode, setFanMode] = useState<FanMode>("OFF");
 
+  const fetchHandler = (mode: 0 | 1 | "AUTO") => {
+    apiRequest(apiClient.post("/fan?fan=" + mode));
+  };
+
+  const getStatus = () => {
+    if (fanMode === "OFF") return "ON";
+    if (fanMode === "ON") return "AUTO";
+    return "OFF";
+  };
+
   const handleFanToggle = () => {
-    setFanMode((prev) => {
-      if (prev === "OFF") return "ON";
-      if (prev === "ON") return "AUTO";
-      return "OFF";
-    });
+    const status = getStatus();
+    setFanMode(status);
+
+    fetchHandler(status === "AUTO" ? "AUTO" : status === "OFF" ? 0 : 1);
   };
 
   const getModeColor = () => {

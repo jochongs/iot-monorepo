@@ -35,10 +35,11 @@ export function Co2Chart({ data = [] }: Co2ChartProps) {
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="time" />
-          <YAxis />
+          <YAxis domain={[0, 7500]} />
           <Tooltip />
           <Legend />
           <Line
+            isAnimationActive={false}
             type="monotone"
             dataKey="co2"
             stroke="#10b981"

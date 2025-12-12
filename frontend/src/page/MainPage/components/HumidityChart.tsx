@@ -35,10 +35,11 @@ export function HumidityChart({ data = [] }: HumidityChartProps) {
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="time" />
-          <YAxis />
+          <YAxis domain={[0, 100]} />
           <Tooltip />
           <Legend />
           <Line
+            isAnimationActive={false}
             type="monotone"
             dataKey="humidity"
             stroke="#3b82f6"

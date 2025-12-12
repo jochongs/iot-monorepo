@@ -39,6 +39,7 @@ export function TemperatureChart({ data = [] }: TemperatureChartProps) {
           <Tooltip />
           <Legend />
           <Line
+            isAnimationActive={false}
             type="monotone"
             dataKey="temperature"
             stroke="#ef4444"

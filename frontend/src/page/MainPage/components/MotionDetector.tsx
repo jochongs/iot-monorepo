@@ -1,7 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiRequest } from "../../../utils/apiRequest";
+import { apiClient } from "../../../utils/axiosClient";
 
 export function MotionDetector() {
   const [isMotionDetected, setIsMotionDetected] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const result = await apiRequest(apiClient.get("/motion-flag"));
+      setIsMotionDetected(result);
+    }, 300);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
@@ -16,9 +27,7 @@ export function MotionDetector() {
           {isMotionDetected ? "감지됨" : "감지되지 않음"}
         </span>
       </div>
-      <p className="text-sm text-gray-500 mt-2">
-        API 연결 대기 중 (임시 UI)
-      </p>
+      <p className="text-sm text-gray-500 mt-2">API 연결 대기 중 (임시 UI)</p>
     </div>
   );
 }
