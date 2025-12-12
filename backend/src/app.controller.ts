@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  OnModuleInit,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ClientProxy,
   Ctx,
@@ -8,6 +16,7 @@ import {
 } from '@nestjs/microservices';
 import { DataService } from './domains/data/data.service';
 import { MeasuredDataDto } from './domains/data/dto/measured-data.dto';
+import { MqttClient } from 'mqtt';
 
 @Controller()
 export class AppController {
@@ -20,8 +29,15 @@ export class AppController {
   // async method1(@Payload() data: MeasuredDataDto, @Ctx() context: MqttContext) {
   //   const topic = context.getTopic();
   //   console.log(data);
-  //   console.log(topic);
+  //   console.log(`topic: ` + topic);
   // }
+
+  @MessagePattern('cmd')
+  async test(@Payload() data: MeasuredDataDto, @Ctx() context: MqttContext) {
+    const topic = context.getTopic();
+    console.log(data);
+    console.log(`topic: ` + topic);
+  }
 
   @MessagePattern('temp')
   async temperature(@Payload() data: MeasuredDataDto) {
@@ -46,7 +62,7 @@ export class AppController {
   @Get('/data')
   async getDataAll() {
     return await this.dataService.selectData();
-  }
+  } //
 
   @Get('/motion-flag')
   async getMotionFlag() {
@@ -55,7 +71,12 @@ export class AppController {
 
   @Post('/fan')
   async publishFan(@Query('fan') fan: any) {
-    console.log(fan);
-    this.mqttClient.emit('cmd', fan);
+    this.mqttClient.connect();
+    const client = this.mqttClient.unwrap<import('mqtt').MqttClient>();
+
+    const msg = fan !== 'AUTO' ? String(Number(fan)) : 'AUTO';
+
+    client.publish('cmd', msg, { qos: 0, retain: false });
+    return { ok: true };
   }
 }

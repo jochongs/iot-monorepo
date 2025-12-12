@@ -14,7 +14,6 @@ async function bootstrap() {
     },
   });
 
-  console.log(process.env.CORS_ORIGIN?.split(' '));
   app.enableCors({
     origin: process.env.CORS_ORIGIN?.split(' '),
     credentials: true,
