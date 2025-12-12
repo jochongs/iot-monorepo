@@ -61,7 +61,7 @@ export function MainPage() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      <div className="mx-auto max-w-200">
+      <div className="mx-auto">
         <h1 className="text-4xl font-bold text-gray-800 mb-8">IOT Project</h1>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -70,21 +70,29 @@ export function MainPage() {
         </div>
 
         <div className="space-y-6">
-          <TemperatureChart
-            data={data?.temperatureList.sort((prev, next) =>
-              prev.created_at > next.created_at ? 1 : -1
-            )}
-          />
-          <HumidityChart
-            data={data?.humidityList.sort((prev, next) =>
-              prev.created_at > next.created_at ? 1 : -1
-            )}
-          />
-          <Co2Chart
-            data={data?.co2List.sort((prev, next) =>
-              prev.created_at > next.created_at ? 1 : -1
-            )}
-          />
+          <div className="grid grid-cols-2 gap-6">
+            <div className="">
+              <TemperatureChart
+                data={data?.temperatureList.sort((prev, next) =>
+                  prev.created_at > next.created_at ? 1 : -1
+                )}
+              />
+            </div>
+            <div className="">
+              <HumidityChart
+                data={data?.humidityList.sort((prev, next) =>
+                  prev.created_at > next.created_at ? 1 : -1
+                )}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-6">
+            <Co2Chart
+              data={data?.co2List.sort((prev, next) =>
+                prev.created_at > next.created_at ? 1 : -1
+              )}
+            />
+          </div>
         </div>
       </div>
     </div>
