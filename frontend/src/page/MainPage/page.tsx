@@ -1,6 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../utils/axiosClient";
 import { apiRequest } from "../../utils/apiRequest";
+import { MotionDetector } from "./components/MotionDetector";
+import { FanControl } from "./components/FanControl";
+import { TemperatureChart } from "./components/TemperatureChart";
+import { HumidityChart } from "./components/HumidityChart";
+import { Co2Chart } from "./components/Co2Chart";
 import { useEffect } from "react";
 
 type Temperature = {
@@ -31,7 +36,7 @@ type Humidity = {
 };
 
 export function MainPage() {
-  const { data } = useQuery({
+  const { data, refetch } = useQuery({
     queryKey: ["MAIN_DATA"],
     async queryFn() {
       return await apiRequest(
@@ -46,8 +51,42 @@ export function MainPage() {
   });
 
   useEffect(() => {
-    console.log(data);
-  }, [data]);
+    const timeHandler = () => {
+      refetch();
+    };
 
-  return <div></div>;
+    const interval = setInterval(timeHandler, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-4xl font-bold text-gray-800 mb-8">IOT Project</h1>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <MotionDetector />
+          <FanControl />
+        </div>
+
+        <div className="space-y-6 max-w-200">
+          <TemperatureChart
+            data={data?.temperatureList.sort((prev, next) =>
+              prev.created_at > next.created_at ? 1 : -1
+            )}
+          />
+          <HumidityChart
+            data={data?.humidityList.sort((prev, next) =>
+              prev.created_at > next.created_at ? 1 : -1
+            )}
+          />
+          <Co2Chart
+            data={data?.co2List.sort((prev, next) =>
+              prev.created_at > next.created_at ? 1 : -1
+            )}
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
